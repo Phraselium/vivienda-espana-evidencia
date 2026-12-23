@@ -9,7 +9,7 @@
   R.classList.add('js');
   var NS = 'http://www.w3.org/2000/svg';
   var C = { marino: '#051C2C', azul: '#2251FF', cian: '#00A9F4', azulc: '#9CC3FF', azulcc: '#DCE8FF', tinta: '#0B1A2E',
-    texto2: '#4A5568', regla: '#D9DEE5', sup: '#F4F6F9', gris: '#A0AEC0', rejilla: '#E8ECF1', rojo: '#D7263D' };
+    texto2: '#4A5568', regla: '#D9DEE5', sup: '#F4F6F9', gris: '#A0AEC0', rejilla: '#E8ECF1' };
   var QS = new URLSearchParams(location.search);
 
   /* ---------------------------------------------------------------- utilidades */
