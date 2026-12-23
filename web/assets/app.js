@@ -48,7 +48,7 @@
   function urlPon(k, v) {
     if (v === '' || v === null || v === undefined) QS.delete(k); else QS.set(k, v);
     var q = QS.toString();
-    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* visor sin direcciones */ }
   }
   function copia(btn) {
     var hecho = function () { var t = btn.textContent; btn.textContent = 'Enlace copiado'; setTimeout(function () { btn.textContent = t; }, 1800); };
@@ -698,7 +698,7 @@
         el('h3', null, so, 'Qué medidas encajan aquí');
         if (med.length) lista(med); else el('p', null, so, 'No hay datos suficientes para asignar medidas.');
         if (vigor.length) { el('h4', null, so, 'Ya en vigor aquí; no es una recomendación'); lista(vigor); }
-        el('a', { href: 'horizonte.html#soluciones' }, so, 'Qué está probado de cada medida');
+        el('a', { href: 'horizonte.html?p=' + p.c + '#soluciones' }, so, 'Qué está probado de cada medida');
       }
       calendario(ficha, p);
       var bloques = {};
@@ -752,32 +752,62 @@
     elige(est.p, est.p ? '' : est.ca);
   })();
 
-  /* ---------------------------------------------------------------- dónde encaja cada medida */
+  /* ---------------------------------------------------------------- tablero de soluciones: fichas, provincia y detalle que se pasa como una historia */
   (function () {
-    var nodo = d.getElementById('sol-datos'); if (!nodo) return;
-    var D = JSON.parse(nodo.textContent), caja = d.querySelector('.sol'), mapa = caja.querySelector('.sol-m'), ficha = caja.querySelector('.sol-f');
-    var bs = Array.prototype.slice.call(caja.querySelectorAll('.sol-b')), act = null, trazos = {}, SI = '#1F5C99', NO = '#DDE2E8';
-    caja.hidden = false;
-    var svg = el('svg', { viewBox: D.vb, role: 'img' }, mapa);
-    Object.keys(D.paths).forEach(function (c) {
-      var t = trazos[c] = el('path', { d: D.paths[c], stroke: '#fff', 'stroke-width': 0.6, 'class': 'exp-p' }, svg);
-      conTip(t, function () { var m = D.s[act].p[c]; return [{ cab: 1, v: D.n[c] }, { col: m ? SI : NO, t: m || 'No cumple la regla' }]; }, t);
-      t.addEventListener('click', function () { location.href = 'explorador.html?p=' + c; });
-    });
-    el('rect', { x: D.caja[0], y: D.caja[1], width: D.caja[2], height: D.caja[3], fill: 'none', stroke: C.gris, 'stroke-width': 0.8 }, svg);
-    var ley = el('div', { 'class': 'exp-ley' }, mapa);
-    [[SI, 'Se dan las condiciones'], [NO, 'No se dan o falta el dato']].forEach(function (x) { var s = el('span', null, ley); el('i', { style: 'background:' + x[0] }, s); el('span', null, s, x[1]); });
-    function pon(k) {
-      act = k; var S = D.s[k], ps = Object.keys(S.p).sort(function (a, b) { return D.n[a].localeCompare(D.n[b], 'es'); });
-      bs.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-s') === k ? 'true' : 'false'); });
-      Object.keys(trazos).forEach(function (c) { trazos[c].setAttribute('fill', S.p[c] ? SI : NO); });
-      svg.setAttribute('aria-label', S.t + ': ' + ps.map(function (c) { return D.n[c]; }).join(', '));
-      vacia(ficha); el('h3', null, ficha, S.t); el('span', { 'class': 'ev ev-' + S.v }, ficha, S.e); el('p', null, ficha, S.r);
-      var u = el('ul', null, ficha);
-      ps.forEach(function (c) { var li = el('li', null, u); el('a', { href: 'explorador.html?p=' + c }, li, D.n[c]); el('small', null, li, S.p[c]); });
+    var nodo = d.getElementById('tb-datos'), dl = d.createElement('dialog'); if (!nodo || !dl.showModal) return;
+    var D = JSON.parse(nodo.textContent), fs = Array.prototype.slice.call(d.querySelectorAll('.tb-f')), xs = Array.prototype.slice.call(d.querySelectorAll('.tb-x'));
+    var sel = d.getElementById('tb-p'), nota = d.querySelector('.tb-n'), casa = d.getElementById('fichas'), grupo = '', act = -1;
+    d.documentElement.classList.add('js'); d.querySelector('.tb-ctl').hidden = false;
+
+    function encaja(k) { return !D.s[k] || !!D.s[k][sel.value]; }
+    function pinta() {
+      var p = sel.value, m = 0;
+      fs.forEach(function (f) {
+        var k = f.getAttribute('data-k'), g = !grupo || f.getAttribute('data-g') === grupo, vigor = p && k === 'topes' && encaja(k), si = p && D.s[k] && k !== 'topes' && encaja(k);
+        f.classList.toggle('fuera', !g || !!(p && !encaja(k))); f.classList.toggle('dentro', !!(g && si)); f.classList.toggle('vigor', !!(g && vigor));
+        if (si) m++;
+      });
+      nota.textContent = !p ? 'Toca una medida para ver los estudios.' : m ? 'En ' + D.n[p] + (m === 1 ? ' encaja 1 medida' : ' encajan ' + m + ' medidas') + '. Tócalas para ver por qué.' : 'No hay datos suficientes para asignar medidas a ' + D.n[p] + '.';
     }
-    bs.forEach(function (b) { b.addEventListener('click', function () { pon(b.getAttribute('data-s')); urlPon('s', act); }); });
-    var ini = QS.get('s'); pon(D.s[ini] ? ini : 'suelo');
+    sel.addEventListener('change', function () { pinta(); urlPon('p', sel.value); });
+    xs.forEach(function (x) { x.addEventListener('click', function () { grupo = x.getAttribute('data-g'); xs.forEach(function (y) { y.setAttribute('aria-pressed', y === x ? 'true' : 'false'); }); pinta(); }); });
+
+    dl.className = 'hist'; d.querySelector('.d-tema').appendChild(dl);
+    var barra = el('div', { 'class': 'hist-p', 'aria-hidden': 'true' }, dl), cont = el('div', { 'class': 'hist-c', tabindex: '-1' }, dl), pie = el('div', { 'class': 'hist-b' }, dl);
+    D.o.forEach(function () { el('i', null, barra); });
+    var ant = el('button', { type: 'button' }, pie, 'Anterior'), cierra = el('button', { type: 'button' }, pie, 'Cerrar'), sig = el('button', { type: 'button', 'class': 'sig' }, pie, 'Siguiente');
+    function mapa(caja, k) {
+      if (caja.firstChild) vacia(caja);
+      var svg = el('svg', { viewBox: D.vb, role: 'img', 'aria-label': 'Provincias donde encaja: ' + Object.keys(D.s[k]).map(function (c) { return D.n[c]; }).join(', ') }, caja);
+      Object.keys(D.paths).forEach(function (c) {
+        var si = D.s[k][c], t = el('path', { d: D.paths[c], fill: si ? '#1F5C99' : '#DDE2E8', stroke: c === sel.value ? '#051C2C' : '#fff', 'stroke-width': c === sel.value ? 2 : 0.6 }, svg);
+        el('title', null, t, D.n[c] + ': ' + (si || 'no se dan las condiciones'));
+      });
+      el('rect', { x: D.caja[0], y: D.caja[1], width: D.caja[2], height: D.caja[3], fill: 'none', stroke: C.gris, 'stroke-width': 0.8 }, svg);
+    }
+    function guarda() { if (act > -1 && cont.firstChild) casa.appendChild(cont.firstChild); }
+    function abre(i) {
+      guarda(); act = (i + D.o.length) % D.o.length;
+      var k = D.o[act], a = d.getElementById('s-' + k), m = a.querySelector('.fd-m'), por = a.querySelector('.fd-pq');
+      cont.appendChild(a); if (m) mapa(m, k);
+      if (por) por.remove();
+      if (m && sel.value) { por = el('p', { 'class': 'fd-pq' }, null, D.n[sel.value] + ': ' + (D.s[k][sel.value] || 'no se dan las condiciones, o falta el dato') + '.'); m.parentNode.insertBefore(por, m); }
+      Array.prototype.forEach.call(barra.children, function (x, j) { x.className = j <= act ? 'ya' : ''; });
+      dl.setAttribute('aria-label', a.querySelector('h3').textContent);
+      if (!dl.open) { dl.showModal(); d.documentElement.style.overflow = 'hidden'; }
+      cont.scrollTop = 0; urlPon('s', k);
+    }
+    ant.addEventListener('click', function () { abre(act - 1); }); sig.addEventListener('click', function () { abre(act + 1); }); cierra.addEventListener('click', function () { dl.close(); });
+    dl.addEventListener('close', function () { var k = D.o[act]; guarda(); act = -1; d.documentElement.style.overflow = ''; urlPon('s', ''); fs.forEach(function (f) { if (f.getAttribute('data-k') === k) f.focus({ preventScroll: true }); }); });
+    dl.addEventListener('click', function (ev) { if (ev.target === dl) dl.close(); });
+    dl.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight') abre(act + 1); if (ev.key === 'ArrowLeft') abre(act - 1); });
+    var x0 = null, y0 = 0;
+    cont.addEventListener('touchstart', function (ev) { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+    cont.addEventListener('touchend', function (ev) { if (x0 === null) return; var dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) abre(act + (dx < 0 ? 1 : -1)); }, { passive: true });
+    fs.forEach(function (f) { f.addEventListener('click', function (ev) { if (ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); abre(D.o.indexOf(f.getAttribute('data-k'))); }); });
+    var p0 = QS.get('p'), k0 = QS.get('s') || (location.hash.indexOf('#s-') === 0 ? location.hash.slice(3) : '');
+    if (p0 && D.n[p0]) sel.value = p0;
+    pinta(); if (D.o.indexOf(k0) > -1) abre(D.o.indexOf(k0));
   })();
 
   /* ---------------------------------------------------------------- explorador de cifras */
