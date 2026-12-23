@@ -624,25 +624,25 @@
     if (!est.p && !est.ca) est.p = '28';
     var colT = function (p) { return p.tr ? D.col[p.tr] : D.col.nd; };
     /* mapa */
-    var svg = el('svg', { viewBox: D.vb, role: 'img', 'aria-label': 'Mapa de las provincias coloreado por el precio de la vivienda de hasta 5 años sobre su coste. Pulse una provincia para ver su ficha.' }, mapa);
+    var svg = el('svg', { viewBox: D.vb, role: 'img', 'aria-label': 'Mapa de las provincias coloreado según salga o no a cuenta construir: precio de la vivienda de hasta 5 años dividido entre lo que cuesta construirla. Pulse una provincia para ver su ficha.' }, mapa);
     var trazos = {};
     Object.keys(D.paths).forEach(function (c) {
       var p = porC[c];
       var t = el('path', { d: D.paths[c], fill: colT(p), stroke: '#fff', 'stroke-width': 0.6, 'class': 'exp-p' }, svg);
       trazos[c] = t;
       t.addEventListener('click', function () { elige(c, ''); });
-      conTip(t, function () { return [{ cab: 1, v: p.n }, { col: colT(p), v: p.q === null ? 'Sin precio publicado' : fmt(p.q, 2) + ' veces el coste', t: p.tr ? D.tramos[p.tr] : '' }]; }, t);
+      conTip(t, function () { return [{ cab: 1, v: p.n }, { col: colT(p), v: p.q === null ? 'Sin precio publicado' : fmt(p.q, 2) + ' €', t: p.q === null ? '' : 'de precio por cada euro de coste' }]; }, t);
     });
     el('rect', { x: D.caja[0], y: D.caja[1], width: D.caja[2], height: D.caja[3], fill: 'none', stroke: C.gris, 'stroke-width': 0.8 }, svg);
     var ley = el('div', { 'class': 'exp-ley' }, mapa);
-    [['alto', 'Más de 1,25'], ['medio', '0,75 a 1,25'], ['bajo', 'Menos de 0,75'], ['nd', 'Sin precio']].forEach(function (x) {
+    [['bajo', 'No sale a cuenta construir (menos de 0,75)'], ['medio', 'Precio en torno al coste (0,75 a 1,25)'], ['alto', 'Sale a cuenta construir (más de 1,25)'], ['nd', 'Sin precio publicado']].forEach(function (x) {
       var s = el('span', null, ley); el('i', { style: 'background:' + D.col[x[0]] }, s); el('span', null, s, x[1]);
     });
     function resalta(cs) {
       Object.keys(trazos).forEach(function (c) {
         var on = cs.indexOf(c) > -1;
         trazos[c].classList.toggle('elegida', on);
-        trazos[c].classList.toggle('apagada', cs.length > 0 && !on);
+        trazos[c].classList.toggle('apagada', cs.length > 1 && !on);
         if (on) trazos[c].parentNode.appendChild(trazos[c]);
       });
     }
@@ -685,12 +685,12 @@
       el('h2', null, ficha, p.n);
       var tr = el('p', { 'class': 'exp-tramo' }, ficha);
       el('i', { style: 'background:' + colT(p) }, tr);
-      el('span', null, tr, p.tr ? 'Vivienda nueva ' + (p.tr === 'alto' ? 'claramente por encima de su coste' : p.tr === 'bajo' ? 'claramente por debajo de su coste' : 'en torno a su coste') + ' (' + D.tramos[p.tr] + ')' : 'Sin precio publicado de la vivienda de hasta 5 años');
+      el('span', null, tr, p.tr ? 'El precio de la vivienda nueva ' + (p.tr === 'alto' ? 'cubre con holgura lo que cuesta construirla' : p.tr === 'bajo' ? 'queda claramente por debajo de lo que cuesta construirla' : 'está en torno a lo que cuesta construirla') : 'Sin precio publicado de la vivienda de hasta 5 años');
       var kp = el('div', { 'class': 'exp-kpi' }, ficha);
       function kpi(v, t) { var k = el('div', null, kp); el('b', null, k, v); el('span', null, k, t); }
-      kpi(p.q === null ? 's. d.' : fmt(p.q, 2), 'veces el coste de construir vale la vivienda nueva');
-      kpi(fmt(p.at, -2), 'viviendas faltan');
-      kpi(p.ci[4] === null ? 'No' : String(p.ci[4]), p.ci[4] === null ? 'cierra con el triple antes de 2041' : 'año de cierre con el triple');
+      kpi(p.q === null ? 's. d.' : fmt(p.q, 2) + ' €', 'de precio por cada euro que cuesta construir una vivienda nueva, con suelo y margen');
+      kpi(fmt(p.at, -2), 'viviendas que faltan en la provincia');
+      kpi(p.ci[4] === null ? 'No' : String(p.ci[4]), p.ci[4] === null ? 'se cierra la brecha antes de 2041, ni siquiera construyendo el triple' : 'año en que se cierra la brecha si se construye el triple');
       calendario(ficha, p);
       var bloques = {};
       D.met.forEach(function (m) { (bloques[m[4]] = bloques[m[4]] || []).push(m); });
@@ -714,20 +714,20 @@
       var ps = D.prov.filter(function (p) { return p.ca === ca; });
       el('p', { 'class': 'exp-ca-t' }, ficha, 'Comunidad autónoma');
       el('h2', null, ficha, D.ca[ca]);
-      el('p', { 'class': 'exp-nota' }, ficha, ps.length === 1 ? 'Comunidad uniprovincial: pulse la provincia para ver su ficha completa.' : ps.length + ' provincias. Sin agregados: cada provincia con sus propias cifras; pulse una para ver su ficha.');
+      el('p', { 'class': 'exp-nota' }, ficha, ps.length === 1 ? 'Tiene una sola provincia. Pulse su nombre para ver la ficha completa.' : 'Tiene ' + ps.length + ' provincias. Pulse una para ver su ficha.');
       var tw = el('div', { 'class': 'tabla' }, ficha);
       var t = el('table', { 'class': 'fprov exp-t' }, tw);
       var hr = el('tr', null, el('thead', null, t));
-      ['Provincia', 'Precio / coste', 'Faltan', 'Cierre con el triple', 'Empleo, % anual 2014-2025'].forEach(function (x) { el('th', { scope: 'col' }, hr, x); });
+      ['Provincia', 'Precio por euro de coste', 'Viviendas que faltan', 'Cierre si se construye el triple', 'Crecimiento anual del empleo, 2014-2025 (%)'].forEach(function (x) { el('th', { scope: 'col' }, hr, x); });
       var tb = el('tbody', null, t);
       ps.forEach(function (p) {
         var r = el('tr', null, tb);
         var b = boton(el('td', { 'data-l': 'Provincia' }, r), p.n, 'enl');
         b.addEventListener('click', function () { elige(p.c, ''); });
-        el('td', { 'data-l': 'Precio / coste' }, r, p.q === null ? 's. d.' : fmt(p.q, 2));
-        el('td', { 'data-l': 'Faltan' }, r, fmt(p.at, -2));
-        el('td', { 'data-l': 'Cierre con el triple' }, r, p.ci[4] === null ? 'no cierra' : String(p.ci[4]));
-        el('td', { 'data-l': 'Empleo, % anual 2014-2024' }, r, fmt(p.crec, 1));
+        el('td', { 'data-l': 'Precio por euro de coste' }, r, p.q === null ? 's. d.' : fmt(p.q, 2));
+        el('td', { 'data-l': 'Viviendas que faltan' }, r, fmt(p.at, -2));
+        el('td', { 'data-l': 'Cierre si se construye el triple' }, r, p.ci[4] === null ? 'no cierra' : String(p.ci[4]));
+        el('td', { 'data-l': 'Crecimiento anual del empleo, 2014-2025 (%)' }, r, fmt(p.crec, 1));
       });
     }
     function elige(p, ca) {
