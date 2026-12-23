@@ -752,6 +752,132 @@
     elige(est.p, est.p ? '' : est.ca);
   })();
 
+  /* ---------------------------------------------------------------- tu municipio */
+  window.addEventListener('DOMContentLoaded', function () {
+    var nodo = d.getElementById('mu-datos'), M = window.MUNICIPIOS; if (!nodo || !M) return;
+    var G = JSON.parse(nodo.textContent), inp = d.getElementById('mu-q'), lis = d.getElementById('mu-l'), ficha = d.getElementById('mu-ficha'), caja = d.getElementById('mu-mapa');
+    var casa = {}; M.casa.forEach(function (c) { casa[c] = 1; });
+    var porC = {}, T = M.m.map(function (f) { var o = {}; M.k.forEach(function (k, i) { o[k] = f[i]; }); o.p = o.c.slice(0, 2); o.q = normaliza(o.n); o.qs = o.q.split('/').concat(o.q.replace(/^(l'|(el|la|los|las|els|les|es|sa|ses|a|o|as|os) )/, '')); porC[o.c] = o; return o; });
+    T.sort(function (a, b) { return b.poblacion - a.poblacion; });
+    var hay = function (v) { return v !== null && v !== undefined; }, act = null, met = 'anios_renta';
+    var MET = { anios_renta: ['Comprar', 'Años de renta bruta que cuesta una vivienda de 90 m²', ['Menos de 3', '3 a 4,5', '4,5 a 6', 'Más de 6'], 1, ' años'],
+      alquiler_sobre_renta_pct: ['Alquilar', 'Parte de la renta neta que se lleva el alquiler de 90 m²', ['Menos del 15 %', '15 a 20 %', '20 a 25 %', 'Más del 25 %'], 0, ' %'] };
+    function color(v) { var i = 0; M.cortes[met].forEach(function (c) { if (v >= c) i++; }); return M.col[i]; }
+
+    /* mapa: un punto por municipio con dato; el elegido lleva un anillo aunque no lo tenga */
+    var seg = el('div', { 'class': 'seg mu-t', role: 'group', 'aria-label': 'Dato del mapa' }, caja), bs = {};
+    Object.keys(MET).forEach(function (k) { bs[k] = boton(seg, MET[k][0], 'seg-b'); bs[k].addEventListener('click', function () { met = k; puntos(); }); });
+    var tit = el('p', { 'class': 'gt' }, caja), svg = el('svg', { viewBox: G.vb, role: 'img', 'aria-label': 'Mapa de municipios; el buscador da los mismos datos' }, caja);
+    Object.keys(G.paths).forEach(function (c) { el('path', { d: G.paths[c], 'class': 'mu-p' }, svg); });
+    el('rect', { x: G.caja[0], y: G.caja[1], width: G.caja[2], height: G.caja[3], fill: 'none', stroke: C.gris, 'stroke-width': 0.8 }, svg);
+    var gp = el('g', null, svg), yo = el('circle', { r: 7, 'class': 'mu-yo' }, svg), ley = el('div', { 'class': 'exp-ley' }, caja);
+    function puntos() {
+      Object.keys(bs).forEach(function (k) { bs[k].setAttribute('aria-pressed', k === met ? 'true' : 'false'); });
+      vacia(gp); vacia(ley); tit.textContent = MET[met][1];
+      var xs = T.filter(function (m) { return hay(m[met]); }), r = xs.length > 1000 ? 2.1 : 3.6;
+      xs.slice().sort(function (a, b) { return a[met] - b[met]; }).forEach(function (m) {
+        var t = el('circle', { cx: m.mapa_x, cy: m.mapa_y, r: r, fill: color(m[met]), 'class': 'mu-c' }, gp);
+        t.addEventListener('click', function () { elige(m); });
+        conTip(t, function () { return [{ cab: 1, v: m.n }, { col: color(m[met]), v: fmt(m[met], MET[met][3]) + MET[met][4], t: '' }]; }, t);
+      });
+      MET[met][2].forEach(function (x, i) { var q = el('span', null, ley); el('i', { style: 'background:' + M.col[i] }, q); el('span', null, q, x); });
+    }
+
+    /* ficha */
+    function barras(padre, filas, dec, uni) {
+      var mx = Math.max.apply(null, filas.map(function (f) { return f[1]; }));
+      filas.forEach(function (f, i) { var r = el('div', { 'class': 'mu-f' + (i ? '' : ' yo') }, padre); el('span', null, r, f[0]); el('i', { style: 'width:' + Math.max(0.5, 100 * f[1] / mx).toFixed(1) + '%' }, el('span', null, r)); el('b', null, r, fmt(f[1], dec) + uni); });
+    }
+    function puesto(padre, k, m, tx) {
+      var xs = T.filter(function (x) { return hay(x[k]); }).sort(function (a, b) { return b[k] - a[k]; }), i = xs.indexOf(m) + 1;
+      if (i) el('p', null, padre, 'De los ' + fmt(xs.length) + ' municipios con dato, ocupa el puesto ' + fmt(i) + ' ' + tx + '; el 1 es el que más esfuerzo pide.');
+    }
+    function sec(t) { var x = el('section', { 'class': 'mu-s' }, ficha); el('h3', null, x, t); return x; }
+    function pinta(m) {
+      var pr = G.prov[m.p][0], rp = M.ref[m.p], es = M.ref.ES, tipo = casa[m.c] ? 'una casa' : 'un piso', dv = m.viviendas_nuevas, dp = m.poblacion - m.poblacion_2021;
+      vacia(ficha);
+      el('p', { 'class': 'exp-ca-t' }, ficha, (/^(07|51|52)$/.test(m.p) ? pr : 'Provincia de ' + pr) + ' · ' + fmt(m.poblacion) + (m.poblacion === 1 ? ' habitante' : ' habitantes'));
+      el('h2', null, ficha, m.n);
+      if (m.z) el('p', { 'class': 'mu-et' }, ficha, (m.z === 1 ? 'Zona tensionada' : 'Zona tensionada en una parte del municipio') + ': los contratos nuevos tienen límite de precio');
+      var fr = [];
+      if (hay(m.anios_renta)) fr.push('Comprar una vivienda de 90 m² cuesta ' + fmt(m.anios_renta, 1) + ' años de la renta bruta media de un hogar.');
+      if (hay(m.alquiler_sobre_renta_pct)) fr.push('Alquilar ' + tipo + ' de 90 m² se lleva el ' + fmt(m.alquiler_sobre_renta_pct) + ' % de su renta neta.');
+      if (!fr.length && hay(m.no_principales_pct)) fr.push('El ' + fmt(m.no_principales_pct) + ' % de las viviendas no es la residencia habitual de nadie. Hay muy pocos alquileres declarados para dar un precio fiable.');
+      el('p', { 'class': 'mu-lead' }, ficha, fr.join(' '));
+      var kp = [], ratio = hay(dv) && dv >= 50 && dp > 0 ? dp / dv : null;
+      if (hay(m.valor_tasado)) kp.push([fmt(m.valor_tasado) + ' €', 'por metro cuadrado al comprar']);
+      if (hay(m.alquiler_m2)) kp.push([fmt(m.alquiler_m2, 1) + ' €', 'por metro cuadrado al mes de alquiler, contratos en vigor']);
+      if (hay(m.renta_neta_hogar)) kp.push([fmt(m.renta_neta_hogar) + ' €', 'de renta neta media por hogar en 2024']);
+      if (kp.length < 3 && hay(m.no_principales_pct)) kp.push([fmt(m.no_principales_pct) + ' %', 'de las viviendas no son residencia habitual (2021)']);
+      if (kp.length < 3 && hay(m.poblacion_var_pct)) kp.push([(m.poblacion_var_pct > 0 ? '+' : '') + fmt(m.poblacion_var_pct, 1) + ' %', 'de población entre 2021 y 2026']);
+      if (kp.length < 3 && hay(m.compraventas_12m)) kp.push([fmt(m.compraventas_12m), 'viviendas vendidas en un año']);
+      var kc = el('div', { 'class': 'exp-kpi' }, ficha);
+      kp.slice(0, 3).forEach(function (k) { var x = el('div', null, kc); el('b', null, x, k[0]); el('span', null, x, k[1]); });
+
+      var a = sec('Comprar, € por m²');
+      if (hay(m.valor_tasado)) {
+        barras(a, [[m.n.split('/')[0], m.valor_tasado], ['Provincia', rp[0]], ['España', es[0]]], 0, ' €');
+        el('p', null, a, (hay(m.valor_tasado_var5_pct) ? 'Ha subido un ' + fmt(m.valor_tasado_var5_pct) + ' % en cinco años, sin descontar la inflación. ' : '') + 'Se basa en ' + fmt(m.tasaciones) + ' tasaciones' + (m.tasaciones < 100 ? '; con tan pocas, puede oscilar de un trimestre a otro.' : '.'));
+        puesto(a, 'anios_renta', m, 'en años de renta para comprar');
+      } else {
+        barras(a, [['Provincia', rp[0]], ['España', es[0]]], 0, ' €'); a.querySelector('.yo').classList.remove('yo');
+        el('p', null, a, 'El Ministerio no publica el precio de este municipio. La media de la provincia incluye la capital y puede ser muy distinta.');
+      }
+      if (hay(m.compraventas_12m) && m.compraventas_12m > 0) el('p', null, a, 'En los doce meses hasta septiembre de 2026 ' + (m.compraventas_12m === 1 ? 'se vendió 1 vivienda.' : 'se vendieron ' + fmt(m.compraventas_12m) + ' viviendas.'));
+
+      var b = sec('Alquilar, € por m² al mes');
+      if (hay(m.alquiler_m2)) {
+        barras(b, [[m.n.split('/')[0], m.alquiler_m2], ['Provincia', casa[m.c] ? rp[2] : rp[1]]], 1, ' €');
+        el('p', null, b, 'La mitad de los alquileres está entre ' + fmt(m.alquiler_p25, 1) + ' y ' + fmt(m.alquiler_p75, 1) + ' €. ' + (casa[m.c] ? 'Son casas unifamiliares, porque hay pocos pisos alquilados. ' : '') + 'Sale de ' + fmt(m.alquiler_viviendas) + ' viviendas alquiladas' + (m.alquiler_viviendas < 100 ? '; tómalo como orientación.' : '.'));
+        if (hay(m.alquiler_var_pct)) el('p', null, b, 'El alquiler de las mismas viviendas ' + (m.alquiler_var_pct < 0 ? 'bajó' : 'subió') + ' un ' + fmt(Math.abs(m.alquiler_var_pct), 1) + ' % entre 2021 y 2024.');
+        puesto(b, 'alquiler_sobre_renta_pct', m, 'en parte de la renta que se va en el alquiler');
+      } else {
+        barras(b, [['Provincia, pisos', rp[1]], ['Provincia, casas', rp[2]]], 1, ' €'); b.querySelector('.yo').classList.remove('yo');
+        el('p', null, b, 'Aquí hay menos de 30 viviendas alquiladas en las declaraciones de la renta, muy pocas para dar un precio fiable.');
+      }
+
+      var v = sec('Vecinos y viviendas, 2021-2025');
+      if (hay(dv) && dv > 0 && dp > 0) {
+        barras(v, [['Vecinos más', dp], ['Viviendas más', dv]], 0, '');
+        if (ratio) el('p', null, v, 'Son ' + fmt(ratio, 1) + ' vecinos por cada vivienda añadida. En España, sin contar el País Vasco y Navarra, ' + fmt(M.ratio, 1) + '.');
+      } else {
+        var tx = !hay(m.poblacion_2021) ? 'El municipio se creó después de 2021.' : dp === 0 ? 'Tiene los mismos habitantes que en 2021.' : 'Tiene ' + fmt(Math.abs(dp)) + (Math.abs(dp) === 1 ? ' habitante ' : ' habitantes ') + (dp > 0 ? 'más' : 'menos') + ' que en 2021' + (hay(m.poblacion_var_pct) ? ' (' + (dp > 0 ? '+' : '') + fmt(m.poblacion_var_pct, 1) + ' %)' : '') + '.';
+        if (m.c === '48036') tx = 'Usansolo se separó de Galdakao en estos años, así que la población no se puede comparar con la de 2021.';
+        el('p', null, v, tx + (hay(dv) && dv > 0 ? ' El Catastro cuenta ' + fmt(dv) + ' viviendas más.' : ''));
+      }
+      if (hay(m.no_principales_pct)) el('p', null, v, 'El ' + fmt(m.no_principales_pct) + ' % de las viviendas no era residencia habitual en 2021: segundas residencias, vacías o de otro uso.');
+      if (hay(m.turisticas)) el('p', null, v, m.turisticas === 0 ? 'El INE no encontró viviendas turísticas anunciadas en mayo de 2026.' : (m.turisticas === 1 ? 'Se anunciaba 1 vivienda turística' : 'Se anunciaban ' + fmt(m.turisticas) + ' viviendas turísticas') + ' en mayo de 2026, el ' + fmt(m.turisticas_pct, 1) + ' % del total.');
+      var f = el('p', { 'class': 'd-sig' }, ficha); el('a', { href: 'explorador.html?p=' + m.p }, f, 'Cuántas viviendas faltan en la provincia: ' + pr);
+      yo.setAttribute('cx', m.mapa_x); yo.setAttribute('cy', m.mapa_y);
+    }
+    function elige(m) { act = m; inp.value = m.n; cierra(); urlPon('m', m.c); pinta(m); }
+
+    /* buscador */
+    var ops = [], sel = -1;
+    function cierra() { lis.hidden = true; vacia(lis); ops = []; sel = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+    function marca(i) { sel = i; Array.prototype.forEach.call(lis.children, function (x, j) { x.setAttribute('aria-selected', j === i ? 'true' : 'false'); }); if (i > -1) inp.setAttribute('aria-activedescendant', 'mu-o' + i); }
+    function busca() {
+      var q = normaliza(inp.value).trim(); if (!q) { cierra(); return; }
+      var a = [], b = [], c = [];
+      T.forEach(function (m) { if (m.qs.indexOf(q) > -1) a.push(m); else if (m.qs.some(function (x) { return x.indexOf(q) === 0; })) b.push(m); else if (m.q.indexOf(q) > -1) c.push(m); });
+      cierra(); ops = a.concat(b, c).slice(0, 8);
+      if (!ops.length) el('span', { role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false' }, lis, 'Ningún municipio con ese nombre');
+      ops.forEach(function (m, i) { var o = el('span', { role: 'option', id: 'mu-o' + i, 'aria-selected': 'false' }, lis, m.n); el('small', null, o, G.prov[m.p][0]); o.addEventListener('pointerdown', function (ev) { ev.preventDefault(); }); o.addEventListener('click', function () { elige(m); }); });
+      lis.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    }
+    inp.addEventListener('input', busca);
+    inp.addEventListener('focus', function () { inp.select(); });
+    inp.addEventListener('blur', function () { cierra(); if (act) inp.value = act.n; });
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowDown' && ops.length) { ev.preventDefault(); marca((sel + 1) % ops.length); }
+      else if (ev.key === 'ArrowUp' && ops.length) { ev.preventDefault(); marca((sel + ops.length - 1) % ops.length); }
+      else if (ev.key === 'Enter' && ops.length) { ev.preventDefault(); elige(ops[Math.max(sel, 0)]); }
+      else if (ev.key === 'Escape') { cierra(); }
+    });
+    var bc = d.getElementById('mu-comp'); bc.addEventListener('click', function () { copia(bc); });
+    puntos(); act = porC[QS.get('m')] || porC['28079']; inp.value = act.n; pinta(act);
+  });
+
   /* ---------------------------------------------------------------- tablero de soluciones: fichas, provincia y detalle que se pasa como una historia */
   (function () {
     var nodo = d.getElementById('tb-datos'), dl = d.createElement('dialog'); if (!nodo || !dl.showModal) return;

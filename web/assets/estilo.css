@@ -1529,3 +1529,19 @@ path.ln{stroke-dasharray:1 1}
 @media(max-width:760px){.tb{grid-template-columns:minmax(0,1fr);gap:22px}.tb-c ul{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-t li{padding:9px 0 0;flex:1!important}.tb-t b{font-size:28px}.tb-t span{font-size:13px;line-height:1.15;display:block;margin-top:3px}.tb-c li{display:flex}.tb-f{width:100%;padding:13px;min-height:150px}.tb-f strong{font-size:22px}.tb-ctl p,.tb-ctl select{width:100%}.tb-ctl>div{flex-wrap:wrap;width:100%;margin:0;padding:0}.tb-x{padding:0 13px;font-size:14px}
 .hist{margin:auto 0 0;width:100vw;border-radius:6px 6px 0 0;max-height:94dvh;height:94dvh}.fd-q{grid-template-columns:minmax(0,1fr);gap:14px}.fd header{padding:16px 18px}.fd-e,.fd-q,.fd-d{padding-left:18px;padding-right:18px}.fd header h3{font-size:25px}.tb-r{grid-template-columns:minmax(0,1fr)}.cs svg{width:28px;height:28px}}
 @media(prefers-reduced-motion:no-preference){.hist[open]{animation:sube .22s ease-out}@keyframes sube{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}}
+
+/* tu municipio */
+.d-mun .mu-b{position:relative;flex:1 1 20em;max-width:30em}.mu-b input{width:100%;min-height:48px;font:17px var(--sans);padding:0 14px;border:1px solid #8793A0;background:#fff;color:var(--tinta);border-radius:0}
+.mu-b input:focus{outline:2px solid var(--azul);outline-offset:0}
+#mu-l{position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid #8793A0;border-top:0;box-shadow:0 10px 24px rgba(5,28,44,.14)}
+#mu-l>span{display:flex;justify-content:space-between;gap:14px;align-items:center;min-height:44px;padding:6px 14px;cursor:pointer;font-size:16px;color:var(--tinta)}#mu-l>span small{font-size:13.5px;color:var(--texto2);text-align:right}
+#mu-l>span[aria-selected=true],#mu-l>span:hover{background:#EAF1F8}
+.mu-t{margin:0 0 10px}.mu-p{fill:#EEF1F4;stroke:#C3CBD6;stroke-width:.6}.mu-c{cursor:pointer;stroke:#fff;stroke-width:.4}.mu-yo{fill:none;stroke:var(--marino);stroke-width:2.4}
+.mu-lead{font-size:clamp(18px,1.5vw,20.5px);line-height:1.42;margin:0 0 20px;color:var(--tinta)}
+.mu-et{display:inline-block;margin:0 0 14px;padding:5px 10px;background:#EAF1F8;border-left:4px solid var(--marino);font-size:14.5px}
+.mu-s{border-top:1px solid var(--regla);padding:18px 0 20px}.mu-s h3{font-family:var(--sans);font-size:17px;font-weight:600;color:var(--marino);margin:0 0 12px}.mu-s>p{margin:12px 0 0;font-size:15.5px;line-height:1.5}
+.mu-f{display:grid;grid-template-columns:9em minmax(0,1fr) 6.6em;gap:12px;align-items:center;min-height:32px;font-size:15px}.mu-f i{display:block;height:18px;background:#AEBBC8;min-width:2px}.mu-f.yo i{background:#1F5C99}.mu-f.yo span,.mu-f.yo b{color:var(--marino);font-weight:600}.mu-f b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mu-r{margin-top:14px}.mu-m{margin-top:clamp(30px,3.6vw,48px);padding-top:24px;border-top:2px solid var(--marino)}.mu-m ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px}.mu-m li{font-size:15.5px;line-height:1.5;margin:0}
+.d-mun .fuente-g{margin-top:22px}
+@media(max-width:900px){.d-mun .exp-rej{display:flex;flex-direction:column;align-items:stretch}.d-mun .exp-ficha{order:-1}.d-mun .exp-mapa{position:static}.mu-m ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mu-f{grid-template-columns:6.8em minmax(0,1fr) 5.6em;gap:8px;font-size:14px}.d-mun .exp-kpi{grid-template-columns:minmax(0,1fr)}.d-mun .exp-kpi div{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:12px;align-items:center;padding:12px 0}.d-mun .exp-kpi div+div{padding-left:0;border-left:0;border-top:1px solid var(--regla)}.d-mun .exp-kpi span{margin:0}}
