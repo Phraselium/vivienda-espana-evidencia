@@ -4,7 +4,7 @@ Borja Romero, economista (independiente). Versión de trabajo de diciembre de 20
 
 **España tiene un déficit de vivienda extendido por casi todo el país.** Con los supuestos centrales, cerrarlo a 1 de enero de 2041 exige llegar a unas 265.000 viviendas al año desde 2031, 2,7 veces la producción actual.
 
-**[Ver la web del estudio](https://phraselium.github.io/vivienda-espana-evidencia/)** · [Informe ejecutivo (PDF, 11 páginas)](web/informe/informe_breve.pdf) · [Anexo de evidencia (PDF)](web/informe/informe_ejecutivo.pdf) · [Documento técnico](web/tecnico/documento_tecnico.md)
+**[Ver la web del estudio](https://phraselium.github.io/vivienda-espana-evidencia/)** · [Informe ejecutivo (PDF, 12 páginas)](web/informe/informe_breve.pdf) · [Anexo de evidencia (PDF)](web/informe/informe_ejecutivo.pdf) · [Documento técnico](web/tecnico/documento_tecnico.md)
 
 **Otro estudio del autor:** [Inmigración en España: ¿suma o resta?](https://github.com/Phraselium/inmigracion-espana-evidencia)
 

@@ -1403,6 +1403,18 @@ path.ln{stroke-dasharray:1 1}
 .hz-g .dv i{position:absolute;top:3px;bottom:3px}
 .hz-g .dv b,.hz-g .dv em{position:absolute;top:3px;white-space:nowrap}
 .hz-g .dv em{font-style:normal;font-size:13px;top:5px}
+.hz-g #soluciones .gx{padding:4mm 0 3mm}
+.hz-g #coste .gx{padding:3mm 0}
+.hz-g #coste .tr{padding:9px 0}
+.hz-g #coste .mpm svg{max-height:76mm}
+.hz-g #coste .mpm figcaption svg{max-height:none}
+.hz-g .sls{font-size:14px;line-height:1.22}
+.hz-g .sls thead th{font-size:14px;color:var(--mu);font-weight:600;padding:0 10px 5px 0;border-bottom:2px solid var(--ma)}
+.hz-g .sls td,.hz-g .sls tbody th{padding:3px 12px 3px 0;border-bottom:1px solid var(--ln);vertical-align:middle}
+.hz-g .sls tbody th{width:8.6em;font-weight:600;color:var(--az);vertical-align:top;padding-top:8px}
+.hz-g .sls td b{font-size:15px;font-weight:600;color:var(--ma);white-space:nowrap}
+.hz-g .sls .np{font-size:22px;font-weight:600;color:var(--az);text-align:right;width:1.9em;line-height:1}
+.hz-g .sls td:last-child{width:40%}
 .hz-g .lg{display:flex;gap:26px;font-size:15px;margin-bottom:8px}
 .hz-g .lg i{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-1px}
 .hz-g .facsvg{width:100%;height:auto}
