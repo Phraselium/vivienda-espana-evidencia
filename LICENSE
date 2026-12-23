@@ -1,0 +1,35 @@
+Licencias por parte
+
+1. Código (calculo/calcula.py y web/assets/app.js): licencia MIT.
+
+   Copyright (c) 2026 Borja Romero
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+   documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+   permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+   the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2. Textos, tablas y figuras propios: Creative Commons Atribución 4.0 Internacional (CC BY 4.0),
+   https://creativecommons.org/licenses/by/4.0/deed.es
+
+3. Datos de terceros: conservan la licencia de su fuente, que se cita en cada cifra y cada gráfico.
+
+4. Cifras construidas con los datos abiertos del Colegio de Registradores: Open Database License (ODbL) 1.0,
+   https://opendatacommons.org/licenses/odbl/1-0/. Se aplica a las cifras del registro (web/datos/cifras_clave.csv) cuya
+   columna «fuentes» cita ese conjunto. Contiene información de «Compraventas de inmuebles, uso residencial, por provincia»
+   (Colegio de Registradores, https://opendata.registradores.org/dataset/dataset/compraventas-de-inmuebles-uso-residencial-por-provincia),
+   disponible bajo la Open Database License (ODbL) 1.0.
+
+5. Cifras construidas con datos de la AEAT. Fuente: Agencia Estatal de Administración Tributaria (AEAT), Estadística de los
+   declarantes del IRPF por municipios, ejercicios 2013-2024, consultado el 15 de octubre de 2026; y Estadística de los
+   declarantes del IRPF (bienes inmobiliarios, ejercicios 2019-2024; vivienda, ejercicio 2024), consultado el 13 de octubre de
+   2026. La AEAT no participa ni patrocina este trabajo.

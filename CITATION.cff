@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si usa este trabajo, cítelo así."
+title: "Vivienda en España: base de evidencia"
+type: dataset
+authors:
+  - family-names: Romero
+    given-names: Borja
+    affiliation: "Economista independiente"
+date-released: "2026-12-23"
+repository-code: "https://github.com/Phraselium/vivienda-espana-evidencia"
+url: "https://phraselium.github.io/vivienda-espana-evidencia/"
+license:
+  - CC-BY-4.0
+  - MIT
+  - ODbL-1.0
+keywords: [vivienda, España, precios de la vivienda, alquiler, déficit de vivienda, econometría]

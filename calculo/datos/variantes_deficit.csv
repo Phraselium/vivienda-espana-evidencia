@@ -1,0 +1,17 @@
+medida_hogares,fuente_hogares,fuente_viviendas,hogares_nuevos,viviendas_terminadas
+"EPA, corrección constante del salto de 2021",EPA,"MIVAU, libres y protegidas",1278000,468223
+"EPA, corrección constante del salto de 2021",EPA,Catastro,1278000,492220
+EPA sin corregir,EPA,"MIVAU, libres y protegidas",1035600,468223
+EPA sin corregir,EPA,Catastro,1035600,492220
+"EPA, salto corregido con 2 trimestres vecinos",EPA,"MIVAU, libres y protegidas",1299850,468223
+"EPA, salto corregido con 2 trimestres vecinos",EPA,Catastro,1299850,492220
+"EPA, salto corregido con 4 trimestres vecinos",EPA,"MIVAU, libres y protegidas",1295975,468223
+"EPA, salto corregido con 4 trimestres vecinos",EPA,Catastro,1295975,492220
+"EPA, variación nula en el trimestre del salto",EPA,"MIVAU, libres y protegidas",1243400,468223
+"EPA, variación nula en el trimestre del salto",EPA,Catastro,1243400,492220
+EPA enlazada con la ECP por cociente,EPA+ECP,"MIVAU, libres y protegidas",1015826,468223
+EPA enlazada con la ECP por cociente,EPA+ECP,Catastro,1015826,492220
+ECP retropolada,ECP,"MIVAU, libres y protegidas",1240561,468223
+ECP retropolada,ECP,Catastro,1240561,492220
+"ECP, 1-1-2021 a 1-1-2026",ECP,"MIVAU, libres y protegidas",1222836,468223
+"ECP, 1-1-2021 a 1-1-2026",ECP,Catastro,1222836,492220

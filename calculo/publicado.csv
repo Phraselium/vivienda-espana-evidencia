@@ -1,0 +1,12 @@
+clave,id,cifra,valor,tolerancia
+deficit_central,V19-P7-DEFICIT-2021-2025,"Déficit 2021-2025, valor central",677616.5,0.5
+deficit_min,V19-P7-DEFICIT-2021-2025,"Déficit 2021-2025, mínimo",523606,0.5
+deficit_max,V19-P7-DEFICIT-2021-2025,"Déficit 2021-2025, máximo",831627,0.5
+deficit_ecp,V19-P7-DEFICIT-ECP-2021-2025,Déficit 2021-2025 con los hogares de la ECP,754613,0.5
+produccion_actual,V19-P1-PROD-ACTUAL,"Producción actual, media 2024-2025",97315,0.5
+produccion_constante_2041,V19-P1-PROD-CIERRE-2041,Producción anual constante que cierra en 2041,226178.0233,0.5
+produccion_gradual_2041,V19-P1-PROD-CIERRE-2041-RAMPA,Producción anual desde 2031 que cierra en 2041,265397.2043,0.5
+cierre_triple_gradual,V19-P1-CIERRE-X3-RAMPA,Año de cierre con el triple gradual,2040,0
+brecha_2041_ritmo_actual,V19-P1-BRECHA-2041-RITMO-ACTUAL,Brecha en 2041 al ritmo actual (publicada en decenas de millar),1930000,5000
+pct_sin_cierre_triple,V19-P1-CIERRE-X3-RAMPA-NO-CIERRA,Combinaciones sin cierre con el triple gradual (%),40.7407,0.01
+pct_sin_cierre_titular,V19-P11-TITULAR-NO-CIERRA,Combinaciones sin cierre con la producción de titular (%),62.963,0.01
