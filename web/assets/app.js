@@ -665,7 +665,7 @@
     }
     function calendario(padre, p) {
       var cal = el('div', { 'class': 'cal' }, padre);
-      el('h3', null, cal, 'Año en que cierra su atraso, según el ritmo de producción');
+      el('h3', null, cal, 'Año en que dejarían de faltar viviendas, según cuánto se construya');
       var ej = el('div', { 'class': 'cal-eje', 'aria-hidden': 'true' }, cal);
       (window.innerWidth < 480 ? [2026, 2031, 2036] : [2026, 2031, 2036, 2041]).forEach(function (a) { el('span', { style: 'left:' + ((a - 2026) / 16 * 88).toFixed(1) + '%' }, ej, String(a)); });
       el('span', { style: 'left:94%' }, ej, 'No cierra');
@@ -688,8 +688,8 @@
       el('span', null, tr, p.tr ? 'Vivienda nueva ' + (p.tr === 'alto' ? 'claramente por encima de su coste' : p.tr === 'bajo' ? 'claramente por debajo de su coste' : 'en torno a su coste') + ' (' + D.tramos[p.tr] + ')' : 'Sin precio publicado de la vivienda de hasta 5 años');
       var kp = el('div', { 'class': 'exp-kpi' }, ficha);
       function kpi(v, t) { var k = el('div', null, kp); el('b', null, k, v); el('span', null, k, t); }
-      kpi(p.q === null ? 's. d.' : fmt(p.q, 2), 'veces el coste de reposición');
-      kpi(fmt(p.at, -2), 'viviendas de atraso');
+      kpi(p.q === null ? 's. d.' : fmt(p.q, 2), 'veces el coste de construir vale la vivienda nueva');
+      kpi(fmt(p.at, -2), 'viviendas faltan');
       kpi(p.ci[4] === null ? 'No' : String(p.ci[4]), p.ci[4] === null ? 'cierra con el triple antes de 2041' : 'año de cierre con el triple');
       calendario(ficha, p);
       var bloques = {};
@@ -718,14 +718,14 @@
       var tw = el('div', { 'class': 'tabla' }, ficha);
       var t = el('table', { 'class': 'fprov exp-t' }, tw);
       var hr = el('tr', null, el('thead', null, t));
-      ['Provincia', 'Precio / coste', 'Atraso', 'Cierre con el triple', 'Empleo, % anual 2014-2024'].forEach(function (x) { el('th', { scope: 'col' }, hr, x); });
+      ['Provincia', 'Precio / coste', 'Faltan', 'Cierre con el triple', 'Empleo, % anual 2014-2025'].forEach(function (x) { el('th', { scope: 'col' }, hr, x); });
       var tb = el('tbody', null, t);
       ps.forEach(function (p) {
         var r = el('tr', null, tb);
         var b = boton(el('td', { 'data-l': 'Provincia' }, r), p.n, 'enl');
         b.addEventListener('click', function () { elige(p.c, ''); });
         el('td', { 'data-l': 'Precio / coste' }, r, p.q === null ? 's. d.' : fmt(p.q, 2));
-        el('td', { 'data-l': 'Atraso' }, r, fmt(p.at, -2));
+        el('td', { 'data-l': 'Faltan' }, r, fmt(p.at, -2));
         el('td', { 'data-l': 'Cierre con el triple' }, r, p.ci[4] === null ? 'no cierra' : String(p.ci[4]));
         el('td', { 'data-l': 'Empleo, % anual 2014-2024' }, r, fmt(p.crec, 1));
       });
