@@ -691,6 +691,13 @@
       kpi(p.q === null ? 's. d.' : fmt(p.q, 2) + ' €', 'de precio por cada euro que cuesta construir una vivienda nueva, con suelo y margen');
       kpi(fmt(p.at, -2), 'viviendas que faltan en la provincia');
       kpi(p.ci[4] === null ? 'No' : String(p.ci[4]), p.ci[4] === null ? 'se cierra la brecha antes de 2041, ni siquiera construyendo el triple' : 'año en que se cierra la brecha si se construye el triple');
+      if (p.so) {
+        var so = el('div', { 'class': 'exp-so' }, ficha);
+        el('h3', null, so, 'Qué soluciones encajan aquí');
+        if (p.so.length) { var lu = el('ul', null, so); p.so.forEach(function (x) { var li = el('li', null, lu); el('b', null, li, x[0]); el('span', null, li, x[1] + '.'); }); }
+        else el('p', null, so, 'No hay datos suficientes para asignar soluciones.');
+        el('a', { href: 'horizonte.html#soluciones' }, so, 'Qué dice la evidencia de cada una');
+      }
       calendario(ficha, p);
       var bloques = {};
       D.met.forEach(function (m) { (bloques[m[4]] = bloques[m[4]] || []).push(m); });
@@ -741,6 +748,35 @@
     selCa.addEventListener('change', function () { if (selCa.value) elige('', selCa.value); });
     var bc = d.getElementById('exp-comp'); if (bc) bc.addEventListener('click', function () { copia(bc); });
     elige(est.p, est.p ? '' : est.ca);
+  })();
+
+  /* ---------------------------------------------------------------- dónde aplica cada solución */
+  (function () {
+    var nodo = d.getElementById('sol-datos'); if (!nodo) return;
+    if (window.matchMedia('(max-width:760px)').matches) Array.prototype.slice.call(d.querySelectorAll('.sol-d'), 1).forEach(function (x) { x.open = false; });
+    var D = JSON.parse(nodo.textContent), caja = d.querySelector('.sol'), mapa = caja.querySelector('.sol-m'), ficha = caja.querySelector('.sol-f');
+    var bs = Array.prototype.slice.call(caja.querySelectorAll('.sol-b')), act = null, trazos = {}, SI = '#1F5C99', NO = '#DDE2E8';
+    caja.hidden = false;
+    var svg = el('svg', { viewBox: D.vb, role: 'img' }, mapa);
+    Object.keys(D.paths).forEach(function (c) {
+      var t = trazos[c] = el('path', { d: D.paths[c], stroke: '#fff', 'stroke-width': 0.6, 'class': 'exp-p' }, svg);
+      conTip(t, function () { var m = D.s[act].p[c]; return [{ cab: 1, v: D.n[c] }, { col: m ? SI : NO, t: m || 'No cumple la regla' }]; }, t);
+      t.addEventListener('click', function () { location.href = 'explorador.html?p=' + c; });
+    });
+    el('rect', { x: D.caja[0], y: D.caja[1], width: D.caja[2], height: D.caja[3], fill: 'none', stroke: C.gris, 'stroke-width': 0.8 }, svg);
+    var ley = el('div', { 'class': 'exp-ley' }, mapa);
+    [[SI, 'Se dan las condiciones'], [NO, 'No se dan o falta el dato']].forEach(function (x) { var s = el('span', null, ley); el('i', { style: 'background:' + x[0] }, s); el('span', null, s, x[1]); });
+    function pon(k) {
+      act = k; var S = D.s[k], ps = Object.keys(S.p).sort(function (a, b) { return D.n[a].localeCompare(D.n[b], 'es'); });
+      bs.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-s') === k ? 'true' : 'false'); });
+      Object.keys(trazos).forEach(function (c) { trazos[c].setAttribute('fill', S.p[c] ? SI : NO); });
+      svg.setAttribute('aria-label', S.t + ': ' + ps.map(function (c) { return D.n[c]; }).join(', '));
+      vacia(ficha); el('h3', null, ficha, S.t); el('p', null, ficha, S.r);
+      var u = el('ul', null, ficha);
+      ps.forEach(function (c) { var li = el('li', null, u); el('a', { href: 'explorador.html?p=' + c }, li, D.n[c]); el('small', null, li, S.p[c]); });
+    }
+    bs.forEach(function (b) { b.addEventListener('click', function () { pon(b.getAttribute('data-s')); urlPon('s', act); }); });
+    var ini = QS.get('s'); pon(D.s[ini] ? ini : 'suelo');
   })();
 
   /* ---------------------------------------------------------------- explorador de cifras */
