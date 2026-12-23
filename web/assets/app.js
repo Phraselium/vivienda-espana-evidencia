@@ -693,10 +693,12 @@
       kpi(p.ci[4] === null ? 'No' : String(p.ci[4]), p.ci[4] === null ? 'se cierra la brecha antes de 2041, ni siquiera construyendo el triple' : 'año en que se cierra la brecha si se construye el triple');
       if (p.so) {
         var so = el('div', { 'class': 'exp-so' }, ficha);
-        el('h3', null, so, 'Qué soluciones encajan aquí');
-        if (p.so.length) { var lu = el('ul', null, so); p.so.forEach(function (x) { var li = el('li', null, lu); el('b', null, li, x[0]); el('span', null, li, x[1] + '.'); }); }
-        else el('p', null, so, 'No hay datos suficientes para asignar soluciones.');
-        el('a', { href: 'horizonte.html#soluciones' }, so, 'Qué dice la evidencia de cada una');
+        var lista = function (xs) { var lu = el('ul', null, so); xs.forEach(function (x) { var li = el('li', null, lu); el('b', null, li, x[0]); el('span', { 'class': 'ev ev-' + x[2] }, li, x[3]); el('span', null, li, x[1] + '.'); }); };
+        var med = p.so.filter(function (x) { return !x[4]; }), vigor = p.so.filter(function (x) { return x[4]; });
+        el('h3', null, so, 'Qué medidas encajan aquí');
+        if (med.length) lista(med); else el('p', null, so, 'No hay datos suficientes para asignar medidas.');
+        if (vigor.length) { el('h4', null, so, 'Ya en vigor aquí; no es una recomendación'); lista(vigor); }
+        el('a', { href: 'horizonte.html#soluciones' }, so, 'Qué está probado de cada medida');
       }
       calendario(ficha, p);
       var bloques = {};
@@ -750,10 +752,9 @@
     elige(est.p, est.p ? '' : est.ca);
   })();
 
-  /* ---------------------------------------------------------------- dónde aplica cada solución */
+  /* ---------------------------------------------------------------- dónde encaja cada medida */
   (function () {
     var nodo = d.getElementById('sol-datos'); if (!nodo) return;
-    if (window.matchMedia('(max-width:760px)').matches) Array.prototype.slice.call(d.querySelectorAll('.sol-d'), 1).forEach(function (x) { x.open = false; });
     var D = JSON.parse(nodo.textContent), caja = d.querySelector('.sol'), mapa = caja.querySelector('.sol-m'), ficha = caja.querySelector('.sol-f');
     var bs = Array.prototype.slice.call(caja.querySelectorAll('.sol-b')), act = null, trazos = {}, SI = '#1F5C99', NO = '#DDE2E8';
     caja.hidden = false;
@@ -771,7 +772,7 @@
       bs.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-s') === k ? 'true' : 'false'); });
       Object.keys(trazos).forEach(function (c) { trazos[c].setAttribute('fill', S.p[c] ? SI : NO); });
       svg.setAttribute('aria-label', S.t + ': ' + ps.map(function (c) { return D.n[c]; }).join(', '));
-      vacia(ficha); el('h3', null, ficha, S.t); el('p', null, ficha, S.r);
+      vacia(ficha); el('h3', null, ficha, S.t); el('span', { 'class': 'ev ev-' + S.v }, ficha, S.e); el('p', null, ficha, S.r);
       var u = el('ul', null, ficha);
       ps.forEach(function (c) { var li = el('li', null, u); el('a', { href: 'explorador.html?p=' + c }, li, D.n[c]); el('small', null, li, S.p[c]); });
     }
