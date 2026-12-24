@@ -15,6 +15,7 @@ Borja Romero, economista (independiente). Versión de trabajo de diciembre de 20
 | [web/](web/) | La web publicada, con el informe, su anexo de evidencia, el documento técnico y las descargas |
 | [web/datos/](web/datos/) | Registro de las cifras del estudio, con fuente, periodo, rango y nivel de evidencia; detalle por provincias y áreas urbanas |
 | [calculo/](calculo/) | Cálculo de las cifras centrales, con sus datos de partida |
+| [compartir/](compartir/) | Tarjeta de cada municipio al compartir su enlace; se crea al publicar |
 | [datos_graficos/](datos_graficos/) | Tablas de las que salen los gráficos |
 | [preregistros/](preregistros/) | Hipótesis y diseños fijados antes de estimar, con su huella |
 
@@ -43,6 +44,6 @@ Ningún resultado propio se presenta como efecto causal. Cada cifra lleva su cap
 
 > Romero, B. (2026). *Vivienda en España: base de evidencia*. Documento de trabajo. https://github.com/Phraselium/vivienda-espana-evidencia
 
-Textos, tablas y figuras: CC BY 4.0. Código de `calculo/`: MIT. Los datos de terceros conservan su licencia. Detalle en [LICENSE](LICENSE).
+Textos, tablas y figuras: CC BY 4.0. Código de `calculo/` y `compartir/`: MIT; sus fuentes tipográficas, OFL. Los datos de terceros conservan su licencia. Detalle en [LICENSE](LICENSE).
 
 El código y los borradores se elaboraron con asistentes de inteligencia artificial, bajo la supervisión del autor, que responde del contenido.

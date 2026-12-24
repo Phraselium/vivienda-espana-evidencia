@@ -50,10 +50,11 @@
     var q = QS.toString();
     try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) { /* visor sin direcciones */ }
   }
-  function copia(btn) {
+  function copia(btn, url) {
+    url = url || location.href;
     var hecho = function () { var t = btn.textContent; btn.textContent = 'Enlace copiado'; setTimeout(function () { btn.textContent = t; }, 1800); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(hecho, function () { prompt('Enlace a esta vista', location.href); });
-    else prompt('Enlace a esta vista', location.href);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(hecho, function () { prompt('Enlace a esta vista', url); });
+    else prompt('Enlace a esta vista', url);
   }
   function descarga(nombre, filas) {
     var csv = filas.map(function (f) {
@@ -783,6 +784,70 @@
       MET[met][2].forEach(function (x, i) { var q = el('span', null, ley); el('i', { style: 'background:' + M.col[i] }, q); el('span', null, q, x); });
     }
 
+    /* compartir: la dirección de m/ lleva el título y la imagen del municipio (compartir_municipios.py, que hace la misma cuenta) y abre su ficha */
+    var WEB = d.querySelector('link[rel=canonical]').href, NAVEGA = window.matchMedia('(pointer:coarse)').matches && navigator.canShare;
+    function corto(m) { return m.n.split('/')[0]; }
+    function enlace(m) { return new URL('m/' + normaliza(corto(m)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + m.c + '.html', WEB).href; }
+    function mensaje(m) {
+      var a = hay(m.anios_renta) ? 'comprar una vivienda de 90 m² cuesta ' + fmt(m.anios_renta, 1) + ' años de la renta media de un hogar' : '', b = hay(m.alquiler_sobre_renta_pct) ? 'alquilarla se lleva el ' + fmt(m.alquiler_sobre_renta_pct) + ' %' : '';
+      if (!a && b) b = b.replace('alquilarla', 'alquilar 90 m²') + ' de la renta media de un hogar';
+      return (a || b ? 'En ' + corto(m) + ', ' + [a, b].filter(Boolean).join(' y ') + '.' : 'Así está la vivienda en ' + corto(m) + ', con datos oficiales.') + ' ¿Y en tu municipio?';
+    }
+    function bloques(m) {
+      var r = [];
+      if (hay(m.anios_renta)) r.push([fmt(m.anios_renta, 1) + ' años', 'de la renta bruta media de un hogar cuesta comprar una vivienda de 90 m²', fmt(m.valor_tasado) + ' € por m²']);
+      if (hay(m.alquiler_sobre_renta_pct)) r.push([fmt(m.alquiler_sobre_renta_pct) + ' %', 'de la renta neta media de un hogar se va en alquilar ' + (casa[m.c] ? 'una casa' : 'un piso') + ' de 90 m²', fmt(m.alquiler_m2, 1) + ' € por m² al mes en los contratos en vigor']);
+      if (!r.length && hay(m.no_principales_pct)) r.push([fmt(m.no_principales_pct) + ' %', 'de las viviendas no es residencia habitual', 'Censo de 2021']);
+      if (!hay(m.anios_renta)) r.push(['', 'Compra: sin dato', 'El Ministerio no publica el precio de compra de este municipio']);
+      if (!hay(m.alquiler_sobre_renta_pct)) r.push(['', 'Alquiler: sin dato', 'Hay menos de 30 alquileres declarados, muy pocos para un dato fiable']);
+      return r;
+    }
+    function lugar(m) { var pr = G.prov[m.p][0]; return (/^(07|51|52)$/.test(m.p) ? pr : 'Provincia de ' + pr) + ' · ' + fmt(m.poblacion) + (m.poblacion === 1 ? ' habitante' : ' habitantes'); }
+    /* imagen vertical de 1080 × 1350, dibujada en el navegador: no se envía nada a ningún servidor */
+    function imagen(m) {
+      var F = { t: '600 {}px "Source Serif 4",Georgia,serif', b: '600 {}px Inter,Arial,sans-serif', r: '400 {}px Inter,Arial,sans-serif' }, W = 1080, H = 1350, X = 72;
+      var carga = d.fonts ? Promise.all(['t', 'b', 'r'].map(function (k) { return d.fonts.load(F[k].replace('{}', 40), 'áñ€²'); })) : Promise.resolve();
+      return carga.catch(function () { /* sin las fuentes de la web se usan las del sistema */ }).then(function () {
+        var cv = el('canvas', { width: W, height: H }), g = cv.getContext('2d'), y = 128;
+        function letra(k, px, c) { g.font = F[k].replace('{}', px); g.fillStyle = c; }
+        function parte(tx) {
+          var l = [''];
+          tx.split(' ').forEach(function (p) { var u = l.length - 1, x = (l[u] + ' ' + p).trim(); if (l[u] && g.measureText(x).width > W - 2 * X) l.push(p); else l[u] = x; });
+          return l;
+        }
+        function pon(tx, alto) { parte(tx).forEach(function (x) { g.fillText(x, X, y); y += alto; }); }
+        g.fillStyle = '#051C2C'; g.fillRect(0, 0, W, H);
+        g.save(); g.translate(560, 935); g.scale(0.82, 0.82); g.lineWidth = 1;
+        Object.keys(G.paths).forEach(function (c) { var p = new Path2D(G.paths[c]); g.fillStyle = '#1B3547'; g.strokeStyle = '#3A5468'; g.fill(p); g.stroke(p); });
+        g.strokeRect(G.caja[0], G.caja[1], G.caja[2], G.caja[3]);
+        g.beginPath(); g.arc(m.mapa_x, m.mapa_y, 17, 0, 7); g.lineWidth = 3.5; g.strokeStyle = '#fff'; g.stroke(); g.beginPath(); g.arc(m.mapa_x, m.mapa_y, 8, 0, 7); g.fillStyle = '#00A9F4'; g.fill(); g.restore();
+        var px = 112; letra('t', px, '#fff'); while (px > 64 && parte(m.n).length > 1) { px -= 8; letra('t', px, '#fff'); }
+        pon(m.n, px * 1.1); y += 34 - px * 0.42; letra('b', 32, '#C9D6E2'); pon(lugar(m), 40); y += 114;
+        bloques(m).forEach(function (b) {
+          if (b[0]) { letra('t', 132, '#00A9F4'); g.fillText(b[0], X, y); y += 62; letra('b', 36, '#fff'); pon(b[1] + '.', 48); letra('r', 32, '#C9D6E2'); pon(b[2] + '.', 44); y += 112; }
+          else { y -= 40; letra('b', 40, '#fff'); g.fillText(b[1], X, y); y += 50; letra('r', 32, '#C9D6E2'); pon(b[2] + '.', 44); y += 70; }
+        });
+        y = 1150; letra('t', 50, '#fff'); g.fillText('¿Y en tu municipio?', X, y);
+        letra('r', 26, '#C9D6E2'); ['Datos oficiales de 2021 a 2026'].concat(WEB.replace(/^https?:\/\/|[^\/]*$/g, '').replace(/\/$/, '').split('/')).forEach(function (x, i) { g.fillText(x + (i === 1 ? '/' : ''), X, 1200 + 36 * i); });
+        return new Promise(function (si) { cv.toBlob(si, 'image/png'); });
+      });
+    }
+    function comparte(m) {
+      var c = el('div', { 'class': 'mu-sh', role: 'group', 'aria-label': 'Compartir la ficha de ' + m.n }, ficha), u = enlace(m), tx = mensaje(m), nom = u.slice(u.lastIndexOf('/') + 1).replace('.html', '.png');
+      el('a', { 'class': 'btn', href: 'https://wa.me/?text=' + encodeURIComponent(tx + '\n' + u), target: '_blank', rel: 'noopener' }, c, 'Enviar por WhatsApp');
+      var bc = boton(c, 'Copiar enlace', 'btn sec'), bi = boton(c, NAVEGA ? 'Compartir imagen' : 'Descargar imagen', 'btn sec');
+      bc.addEventListener('click', function () { copia(bc, u); });
+      bi.addEventListener('click', function () {
+        bi.disabled = true;
+        imagen(m).then(function (b) {
+          var f = NAVEGA && new File([b], nom, { type: 'image/png' });
+          if (f && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: tx + '\n' + u }).catch(function (er) { if (er.name !== 'AbortError') baja(b); });
+          baja(b);
+        }).then(function () { bi.disabled = false; }, function () { bi.disabled = false; });
+      });
+      function baja(b) { var a = el('a', { href: URL.createObjectURL(b), download: nom }, d.body); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+    }
+
     /* ficha */
     function barras(padre, filas, dec, uni) {
       var mx = Math.max.apply(null, filas.map(function (f) { return f[1]; }));
@@ -796,7 +861,7 @@
     function pinta(m) {
       var pr = G.prov[m.p][0], rp = M.ref[m.p], es = M.ref.ES, tipo = casa[m.c] ? 'una casa' : 'un piso', dv = m.viviendas_nuevas, dp = m.poblacion - m.poblacion_2021;
       vacia(ficha);
-      el('p', { 'class': 'exp-ca-t' }, ficha, (/^(07|51|52)$/.test(m.p) ? pr : 'Provincia de ' + pr) + ' · ' + fmt(m.poblacion) + (m.poblacion === 1 ? ' habitante' : ' habitantes'));
+      el('p', { 'class': 'exp-ca-t' }, ficha, lugar(m));
       el('h2', null, ficha, m.n);
       if (m.z) el('p', { 'class': 'mu-et' }, ficha, (m.z === 1 ? 'Zona tensionada' : 'Zona tensionada en una parte del municipio') + ': los contratos nuevos tienen límite de precio');
       var fr = [];
@@ -813,12 +878,14 @@
       if (kp.length < 3 && hay(m.compraventas_12m)) kp.push([fmt(m.compraventas_12m), 'viviendas vendidas en un año']);
       var kc = el('div', { 'class': 'exp-kpi' }, ficha);
       kp.slice(0, 3).forEach(function (k) { var x = el('div', null, kc); el('b', null, x, k[0]); el('span', null, x, k[1]); });
+      comparte(m);
 
       var a = sec('Comprar, € por m²');
       if (hay(m.valor_tasado)) {
         barras(a, [[m.n.split('/')[0], m.valor_tasado], ['Provincia', rp[0]], ['España', es[0]]], 0, ' €');
         el('p', null, a, (hay(m.valor_tasado_var5_pct) ? 'Ha subido un ' + fmt(m.valor_tasado_var5_pct) + ' % en cinco años, sin descontar la inflación. ' : '') + 'Se basa en ' + fmt(m.tasaciones) + ' tasaciones' + (m.tasaciones < 100 ? '; con tan pocas, puede oscilar de un trimestre a otro.' : '.'));
         puesto(a, 'anios_renta', m, 'en años de renta para comprar');
+        el('p', null, a, 'Los ' + G.bde + ' años de renta que damos para España son otra medida, del Banco de España: usa la renta del hogar mediano, que gana menos que la media. No compares las dos cifras.');
       } else {
         barras(a, [['Provincia', rp[0]], ['España', es[0]]], 0, ' €'); a.querySelector('.yo').classList.remove('yo');
         el('p', null, a, 'El Ministerio no publica el precio de este municipio. La media de la provincia incluye la capital y puede ser muy distinta.');
@@ -874,7 +941,6 @@
       else if (ev.key === 'Enter' && ops.length) { ev.preventDefault(); elige(ops[Math.max(sel, 0)]); }
       else if (ev.key === 'Escape') { cierra(); }
     });
-    var bc = d.getElementById('mu-comp'); bc.addEventListener('click', function () { copia(bc); });
     puntos(); act = porC[QS.get('m')] || porC['28079']; inp.value = act.n; pinta(act);
   });
 

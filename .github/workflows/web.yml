@@ -1,4 +1,4 @@
-# Publica web/ en GitHub Pages, sin generar nada, después de comprobar las cifras centrales.
+# Publica web/ en GitHub Pages después de comprobar las cifras centrales y de crear la tarjeta para compartir de cada municipio.
 # Requisito: Settings > Pages > Source: «GitHub Actions».
 name: web
 
@@ -25,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 calculo/calcula.py
+      - run: python3 -m pip install --quiet pillow==12.0.0
+      - run: python3 compartir/compartir_municipios.py web
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,6 +1,6 @@
 Licencias por parte
 
-1. Código (calculo/calcula.py y web/assets/app.js): licencia MIT.
+1. Código (calculo/calcula.py, compartir/compartir_municipios.py y web/assets/app.js): licencia MIT. Las fuentes de compartir/compartir_fuentes/ tienen licencia OFL 1.1.
 
    Copyright (c) 2026 Borja Romero
 
